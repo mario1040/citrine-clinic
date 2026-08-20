@@ -1,396 +1,929 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from "react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
-import { ArrowRight, ArrowLeft, Play, Pause } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowLeft,
+  Play,
+  Pause,
+  Sparkles,
+} from "lucide-react";
+
+const YOUTUBE_VIDEO_ID = "UXLG0gJMx8k";
 
 const VideoHero = () => {
   const { t, isRTL, language } = useLanguage();
+
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
   const isAr = language === "ar";
 
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [letterboxOpen, setLetterboxOpen] = useState(false);
   const mouseRef = useRef({ x: 0, y: 0 });
 
-  // ========== CINEMATIC LETTERBOX ==========
+  const [isPlaying, setIsPlaying] = useState(true);
+  const [letterboxOpen, setLetterboxOpen] =
+    useState(false);
+  const [activeSection, setActiveSection] = useState(0);
+  const [isYouTubeReady, setIsYouTubeReady] =
+    useState(false);
+
+  /* ============================================================
+     YOUTUBE URL
+  ============================================================ */
+
+  const youtubeUrl =
+    `https://www.youtube.com/embed/${YOUTUBE_VIDEO_ID}` +
+    `?autoplay=1` +
+    `&mute=1` +
+    `&loop=1` +
+    `&playlist=${YOUTUBE_VIDEO_ID}` +
+    `&controls=0` +
+    `&rel=0` +
+    `&modestbranding=1` +
+    `&playsinline=1` +
+    `&enablejsapi=1` +
+    `&iv_load_policy=3` +
+    `&disablekb=1`;
+
+  /* ============================================================
+     CINEMATIC LETTERBOX
+  ============================================================ */
+
   useEffect(() => {
-    const timer = setTimeout(() => setLetterboxOpen(true), 100);
-    return () => clearTimeout(timer);
+    const timer = window.setTimeout(() => {
+      setLetterboxOpen(true);
+    }, 150);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
   }, []);
 
-  // ========== GOLD PARTICLES CANVAS ==========
+  /* ============================================================
+     YOUTUBE READY
+  ============================================================ */
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setIsYouTubeReady(true);
+      setIsPlaying(true);
+    }, 1800);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  /* ============================================================
+     PARTICLES
+  ============================================================ */
+
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
 
-    let animationId: number;
-    let particles: Array<{
-      x: number; y: number; size: number;
-      speedX: number; speedY: number; opacity: number;
-    }> = [];
+    if (!canvas) return;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) return;
+
+    let animationFrame = 0;
+
+    type Particle = {
+      x: number;
+      y: number;
+      size: number;
+      speedX: number;
+      speedY: number;
+      opacity: number;
+      baseOpacity: number;
+    };
+
+    let particles: Particle[] = [];
+
+    const createParticles = () => {
+      particles = [];
+
+      const amount =
+        window.innerWidth < 768 ? 35 : 65;
+
+      for (let i = 0; i < amount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          size: Math.random() * 2 + 0.4,
+          speedX: (Math.random() - 0.5) * 0.25,
+          speedY: (Math.random() - 0.5) * 0.25,
+          opacity: Math.random() * 0.35 + 0.08,
+          baseOpacity:
+            Math.random() * 0.35 + 0.08,
+        });
+      }
+    };
 
     const resize = () => {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+
+      createParticles();
     };
+
     resize();
+
     window.addEventListener("resize", resize);
 
-    for (let i = 0; i < 60; i++) {
-      particles.push({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        size: Math.random() * 2 + 0.5,
-        speedX: (Math.random() - 0.5) * 0.3,
-        speedY: (Math.random() - 0.5) * 0.3,
-        opacity: Math.random() * 0.5 + 0.1,
-      });
-    }
+    const animateParticles = () => {
+      context.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+      );
 
-    const animate = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      particles.forEach((p) => {
-        p.x += p.speedX;
-        p.y += p.speedY;
+      particles.forEach((particle) => {
+        particle.x += particle.speedX;
+        particle.y += particle.speedY;
 
-        // Mouse repulsion
-        const dx = mouseRef.current.x - p.x;
-        const dy = mouseRef.current.y - p.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 150) {
-          p.x -= dx * 0.01;
-          p.y -= dy * 0.01;
+        const dx =
+          mouseRef.current.x - particle.x;
+
+        const dy =
+          mouseRef.current.y - particle.y;
+
+        const distance = Math.sqrt(
+          dx * dx + dy * dy
+        );
+
+        if (distance < 150) {
+          particle.x -= dx * 0.008;
+          particle.y -= dy * 0.008;
         }
 
-        if (p.x < 0 || p.x > canvas.width || p.y < 0 || p.y > canvas.height) {
-          p.x = Math.random() * canvas.width;
-          p.y = Math.random() * canvas.height;
+        if (
+          particle.x < -10 ||
+          particle.x > canvas.width + 10 ||
+          particle.y < -10 ||
+          particle.y > canvas.height + 10
+        ) {
+          particle.x =
+            Math.random() * canvas.width;
+
+          particle.y =
+            Math.random() * canvas.height;
         }
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(212, 175, 55, ${p.opacity})`;
-        ctx.fill();
+        const pulse =
+          0.75 +
+          Math.sin(
+            performance.now() * 0.001 +
+              particle.x
+          ) *
+            0.25;
+
+        particle.opacity =
+          particle.baseOpacity * pulse;
+
+        context.beginPath();
+
+        context.arc(
+          particle.x,
+          particle.y,
+          particle.size,
+          0,
+          Math.PI * 2
+        );
+
+        context.fillStyle = `rgba(212, 175, 55, ${particle.opacity})`;
+
+        context.fill();
       });
-      animationId = requestAnimationFrame(animate);
+
+      animationFrame =
+        window.requestAnimationFrame(
+          animateParticles
+        );
     };
-    animate();
+
+    animateParticles();
 
     return () => {
-      cancelAnimationFrame(animationId);
-      window.removeEventListener("resize", resize);
+      window.cancelAnimationFrame(
+        animationFrame
+      );
+
+      window.removeEventListener(
+        "resize",
+        resize
+      );
     };
   }, []);
 
-  // ========== MOUSE TRACKING ==========
+  /* ============================================================
+     MOUSE TRACKING
+  ============================================================ */
+
   useEffect(() => {
-    const handleMouse = (e: MouseEvent) => {
-      mouseRef.current = { x: e.clientX, y: e.clientY };
+    const handleMouseMove = (event: MouseEvent) => {
+      mouseRef.current = {
+        x: event.clientX,
+        y: event.clientY,
+      };
     };
-    window.addEventListener("mousemove", handleMouse);
-    return () => window.removeEventListener("mousemove", handleMouse);
+
+    window.addEventListener(
+      "mousemove",
+      handleMouseMove
+    );
+
+    return () => {
+      window.removeEventListener(
+        "mousemove",
+        handleMouseMove
+      );
+    };
   }, []);
 
-  // ========== VIDEO CONTROLS ==========
+  /* ============================================================
+     YOUTUBE COMMAND
+  ============================================================ */
+
+  const sendYouTubeCommand = useCallback(
+    (command: "playVideo" | "pauseVideo") => {
+      const iframe = iframeRef.current;
+
+      if (!iframe?.contentWindow) return;
+
+      iframe.contentWindow.postMessage(
+        JSON.stringify({
+          event: "command",
+          func: command,
+          args: [],
+        }),
+        "https://www.youtube.com"
+      );
+    },
+    []
+  );
+
+  /* ============================================================
+     PLAY / PAUSE
+  ============================================================ */
+
   const toggleVideo = useCallback(() => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (video.paused) {
-      video.play();
-      setIsPlaying(true);
-    } else {
-      video.pause();
+    if (!isYouTubeReady) return;
+
+    if (isPlaying) {
+      sendYouTubeCommand("pauseVideo");
       setIsPlaying(false);
+    } else {
+      sendYouTubeCommand("playVideo");
+      setIsPlaying(true);
     }
+  }, [
+    isPlaying,
+    isYouTubeReady,
+    sendYouTubeCommand,
+  ]);
+
+  /* ============================================================
+     YOUTUBE MESSAGE EVENTS
+  ============================================================ */
+
+  useEffect(() => {
+    const handleMessage = (
+      event: MessageEvent
+    ) => {
+      if (
+        event.origin !==
+        "https://www.youtube.com"
+      ) {
+        return;
+      }
+
+      if (
+        typeof event.data !== "string"
+      ) {
+        return;
+      }
+
+      try {
+        const data = JSON.parse(event.data);
+
+        /*
+         * YouTube player states:
+         * -1 unstarted
+         *  0 ended
+         *  1 playing
+         *  2 paused
+         *  3 buffering
+         *  5 video cued
+         */
+
+        if (data.event === "onStateChange") {
+          if (data.info === 1) {
+            setIsPlaying(true);
+          }
+
+          if (data.info === 2) {
+            setIsPlaying(false);
+          }
+
+          if (data.info === 0) {
+            setIsPlaying(true);
+          }
+        }
+      } catch {
+        // Ignore non-JSON messages.
+      }
+    };
+
+    window.addEventListener(
+      "message",
+      handleMessage
+    );
+
+    return () => {
+      window.removeEventListener(
+        "message",
+        handleMessage
+      );
+    };
   }, []);
 
-  // ========== SECTION DOTS ==========
+  /* ============================================================
+     SECTION DOTS
+  ============================================================ */
+
   const sections = isAr
-    ? ["الرئيسية", "عن العيادة", "خدماتنا", "الأطباء", "تواصل"]
-    : ["Home", "About", "Services", "Doctors", "Contact"];
+    ? [
+        "الرئيسية",
+        "عن العيادة",
+        "خدماتنا",
+        "الأطباء",
+        "تواصل",
+      ]
+    : [
+        "Home",
+        "About",
+        "Services",
+        "Doctors",
+        "Contact",
+      ];
 
-  const [activeSection, setActiveSection] = useState(0);
+  /* ============================================================
+     SCROLL TO SECTIONS
+  ============================================================ */
 
-  // ========== ANIMATION VARIANTS ==========
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.2, delayChildren: 0.3 },
-    },
+  const sectionIds = [
+    "home",
+    "about-us",
+    "services",
+    "doctors",
+    "contact-us",
+  ];
+
+  const handleSectionClick = (
+    index: number
+  ) => {
+    setActiveSection(index);
+
+    const id = sectionIds[index];
+
+    const element =
+      document.getElementById(id);
+
+    if (element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
   };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 40 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.8, ease: [0.23, 1, 0.32, 1] },
-    },
-  };
+  /* ============================================================
+     TRACK CURRENT SECTION
+  ============================================================ */
 
-  const lineVariants = {
-    hidden: { height: 0 },
-    visible: {
-      height: 200,
-      transition: { duration: 1.5, ease: "easeOut", delay: 1 },
-    },
-  };
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollPosition =
+        window.scrollY + 180;
 
-  const dotVariants = {
-    hidden: { opacity: 0, scale: 0 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      transition: { duration: 0.5, delay: 2.5 },
-    },
-  };
+      let active = 0;
 
-  const letterboxVariants = {
-    closed: { height: 60 },
-    open: { height: 40 },
-  };
+      sectionIds.forEach((id, index) => {
+        const element =
+          document.getElementById(id);
+
+        if (
+          element &&
+          element.offsetTop <= scrollPosition
+        ) {
+          active = index;
+        }
+      });
+
+      setActiveSection(active);
+    };
+
+    window.addEventListener(
+      "scroll",
+      handleScroll,
+      { passive: true }
+    );
+
+    handleScroll();
+
+    return () => {
+      window.removeEventListener(
+        "scroll",
+        handleScroll
+      );
+    };
+  }, []);
+
+  /* ============================================================
+     RENDER
+  ============================================================ */
 
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-black">
-      {/* ===== VIDEO BACKGROUND ===== */}
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 w-full h-full object-cover opacity-80"
-        poster="/video-poster.jpg"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-      >
-        <source src="/videos/video1.MP4" type="video/mp4" />
-      </video>
+    <section
+      id="home"
+      className="relative h-screen min-h-[700px] w-full overflow-hidden bg-black"
+    >
+      {/* ========================================================
+          YOUTUBE BACKGROUND
+      ======================================================== */}
 
-      {/* ===== CINEMATIC OVERLAYS ===== */}
-      {/* Vignette */}
+      <div className="absolute inset-0 overflow-hidden">
+        <iframe
+          ref={iframeRef}
+          src={youtubeUrl}
+          title="Citrine Clinic Hero Video"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className="
+            absolute
+            left-1/2
+            top-1/2
+            h-[56.25vw]
+            min-h-full
+            w-[177.78vh]
+            min-w-full
+            -translate-x-1/2
+            -translate-y-1/2
+            scale-[1.12]
+            border-0
+            pointer-events-none
+          "
+        />
+      </div>
+
+      {/* ========================================================
+          VIDEO DARKENING
+      ======================================================== */}
+
       <div
+        aria-hidden="true"
+        className="absolute inset-0 z-[1] pointer-events-none bg-black/35"
+      />
+
+      {/* ========================================================
+          CINEMATIC VIGNETTE
+      ======================================================== */}
+
+      <div
+        aria-hidden="true"
         className="absolute inset-0 z-[2] pointer-events-none"
         style={{
           background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.8) 100%)",
+            "radial-gradient(ellipse at center, transparent 25%, rgba(0,0,0,0.78) 100%)",
         }}
       />
 
-      {/* Film Grain */}
+      {/* ========================================================
+          BOTTOM GRADIENT
+      ======================================================== */}
+
       <div
-        className="absolute inset-0 z-[3] pointer-events-none opacity-[0.04]"
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 z-[3] h-40 pointer-events-none bg-gradient-to-t from-background via-background/50 to-transparent"
+      />
+
+      {/* ========================================================
+          FILM GRAIN
+      ======================================================== */}
+
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 z-[4] pointer-events-none opacity-[0.035]"
         style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+          backgroundImage:
+            `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
           backgroundRepeat: "repeat",
           backgroundSize: "256px 256px",
         }}
       />
 
-      {/* Letterbox Bars */}
+      {/* ========================================================
+          CINEMATIC LETTERBOX
+      ======================================================== */}
+
       <motion.div
-        initial="closed"
-        animate={letterboxOpen ? "open" : "closed"}
-        variants={letterboxVariants}
-        transition={{ duration: 1.5, ease: [0.23, 1, 0.32, 1] }}
-        className="absolute top-0 left-0 right-0 bg-black z-[4]"
-      />
-      <motion.div
-        initial="closed"
-        animate={letterboxOpen ? "open" : "closed"}
-        variants={letterboxVariants}
-        transition={{ duration: 1.5, ease: [0.23, 1, 0.32, 1] }}
-        className="absolute bottom-0 left-0 right-0 bg-black z-[4]"
+        initial={{
+          height: 65,
+        }}
+        animate={{
+          height: letterboxOpen ? 34 : 65,
+        }}
+        transition={{
+          duration: 1.4,
+        }}
+        className="absolute top-0 left-0 right-0 z-[5] bg-black"
       />
 
-      {/* Gold Particles Canvas */}
+      <motion.div
+        initial={{
+          height: 65,
+        }}
+        animate={{
+          height: letterboxOpen ? 34 : 65,
+        }}
+        transition={{
+          duration: 1.4,
+        }}
+        className="absolute bottom-0 left-0 right-0 z-[5] bg-black"
+      />
+
+      {/* ========================================================
+          PARTICLES
+      ======================================================== */}
+
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 z-[5] pointer-events-none"
+        className="absolute inset-0 z-[6] pointer-events-none"
       />
 
-      {/* ===== DECORATIVE ELEMENTS ===== */}
-      {/* Corner Frames */}
-      <div className="absolute top-8 left-8 w-10 h-10 border-t border-l border-[#d4af37]/30 z-[11] pointer-events-none hidden md:block" />
-      <div className="absolute bottom-8 right-8 w-10 h-10 border-b border-r border-[#d4af37]/30 z-[11] pointer-events-none hidden md:block" />
+      {/* ========================================================
+          CORNER DETAILS
+      ======================================================== */}
 
-      {/* Side Gold Line */}
+      <div className="absolute top-10 start-10 z-[10] hidden h-10 w-10 border-s border-t border-primary/40 md:block" />
+
+      <div className="absolute bottom-10 end-10 z-[10] hidden h-10 w-10 border-e border-b border-primary/40 md:block" />
+
+      {/* ========================================================
+          SIDE LINE
+      ======================================================== */}
+
       <motion.div
-        variants={lineVariants}
-        initial="hidden"
-        animate="visible"
-        className="absolute left-10 top-1/2 -translate-y-1/2 w-px bg-gradient-to-b from-transparent via-[#d4af37] to-transparent z-[6] hidden md:block"
-      />
-      <motion.div
-        variants={dotVariants}
-        initial="hidden"
-        animate="visible"
-        className="absolute left-[34px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#d4af37] shadow-[0_0_15px_rgba(212,175,55,0.6)] z-[6] hidden md:block"
+        initial={{
+          height: 0,
+          opacity: 0,
+        }}
+        animate={{
+          height: 200,
+          opacity: 1,
+        }}
+        transition={{
+          duration: 1.4,
+          delay: 1,
+        }}
+        className="absolute start-10 top-1/2 z-[8] hidden w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-primary to-transparent md:block"
       />
 
-      {/* ===== PLAY OVERLAY ===== */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isPlaying ? 0 : 1 }}
-        transition={{ duration: 0.5 }}
-        className={`absolute inset-0 z-[7] flex items-center justify-center bg-black/40 ${
-          isPlaying ? "pointer-events-none" : "pointer-events-auto cursor-pointer"
-        }`}
+        initial={{
+          opacity: 0,
+          scale: 0,
+        }}
+        animate={{
+          opacity: 1,
+          scale: 1,
+        }}
+        transition={{
+          duration: 0.5,
+          delay: 2,
+        }}
+        className="absolute start-[34px] top-1/2 z-[8] hidden h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-primary shadow-[0_0_15px_rgba(212,175,55,0.6)] md:block"
+      />
+
+      {/* ========================================================
+          PLAY / PAUSE
+      ======================================================== */}
+
+      <motion.button
+        type="button"
         onClick={toggleVideo}
+        initial={{
+          opacity: 0,
+          scale: 0.85,
+        }}
+        animate={{
+          opacity: 1,
+          scale: 1,
+        }}
+        transition={{
+          duration: 0.6,
+          delay: 1,
+        }}
+        className="
+          absolute
+          bottom-10
+          start-1/2
+          z-[12]
+          flex
+          h-12
+          w-12
+          -translate-x-1/2
+          items-center
+          justify-center
+          rounded-full
+          border
+          border-primary/40
+          bg-black/35
+          text-primary
+          backdrop-blur-md
+          transition-all
+          duration-300
+          hover:border-primary
+          hover:bg-primary/10
+          hover:scale-105
+        "
+        aria-label={
+          isPlaying
+            ? isAr
+              ? "إيقاف الفيديو"
+              : "Pause video"
+            : isAr
+              ? "تشغيل الفيديو"
+              : "Play video"
+        }
       >
-        <div className="w-20 h-20 rounded-full border border-[#d4af37]/50 flex items-center justify-center text-[#d4af37] bg-black/30 backdrop-blur-md hover:border-[#d4af37] hover:shadow-[0_0_40px_rgba(212,175,55,0.3)] hover:scale-110 transition-all duration-500">
-          <Play className="w-8 h-8 ml-1" />
-        </div>
-      </motion.div>
+        {isPlaying ? (
+          <Pause className="h-4 w-4" />
+        ) : (
+          <Play className="h-4 w-4 ms-0.5" />
+        )}
+      </motion.button>
 
-      {/* ===== MAIN CONTENT - ASYMMETRIC EDITORIAL ===== */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 h-full flex items-center px-6 md:px-[8%]"
-        style={{ justifyContent: isRTL ? "flex-end" : "flex-start" }}
+      {/* ========================================================
+          MAIN HERO CONTENT
+      ======================================================== */}
+
+      <div
+        className={`relative z-[10] flex h-full items-center px-5 md:px-[8%] ${
+          isRTL
+            ? "justify-end"
+            : "justify-start"
+        }`}
       >
         <motion.div
-          className="max-w-[680px]"
-          style={{
-            transform: `translate(${(mouseRef.current.x / window.innerWidth - 0.5) * 10}px, ${(mouseRef.current.y / window.innerHeight - 0.5) * 10}px)`,
-            transition: "transform 0.3s ease-out",
+          initial={{
+            opacity: 0,
+            y: 35,
           }}
+          animate={{
+            opacity: 1,
+            y: 0,
+          }}
+          transition={{
+            duration: 0.9,
+          }}
+          className="w-full max-w-[680px]"
         >
-          {/* Glass Panel */}
-          <div className="relative bg-black/30 backdrop-blur-2xl border border-[#d4af37]/15 rounded-3xl p-8 md:p-12 overflow-hidden">
-            {/* Animated Border Glow */}
+          {/* Glass panel */}
+          <div className="relative overflow-hidden rounded-3xl border border-primary/15 bg-black/30 p-7 backdrop-blur-xl md:p-10 lg:p-12">
+            {/* Panel glow */}
             <div
-              className="absolute -inset-px rounded-3xl opacity-0 animate-[fadeIn_3s_ease_forwards_1.5s]"
-              style={{
-                background:
-                  "linear-gradient(135deg, rgba(212,175,55,0.3), transparent 40%, transparent 60%, rgba(212,175,55,0.2))",
-                zIndex: -1,
-              }}
+              aria-hidden="true"
+              className="absolute -top-24 -end-24 h-56 w-56 rounded-full bg-primary/[0.08] blur-3xl"
             />
 
             {/* Eyebrow */}
-            <motion.div variants={itemVariants} className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-px bg-gradient-to-r from-[#d4af37] to-transparent" />
-              <span className="text-xs tracking-[6px] uppercase text-[#d4af37] font-medium">
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 15,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                duration: 0.6,
+                delay: 0.2,
+              }}
+              className="relative flex items-center gap-3 mb-6"
+            >
+              <span className="h-px w-10 bg-gradient-to-r from-primary to-transparent" />
+
+              <span className="text-xs uppercase tracking-[0.35em] text-primary">
                 Citrine Clinic
               </span>
             </motion.div>
 
-            {/* Title - Cinematic Typography */}
+            {/* Title */}
             <motion.h1
-              variants={itemVariants}
-              className="font-serif leading-[1.1] mb-2"
+              initial={{
+                opacity: 0,
+                y: 20,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                duration: 0.8,
+                delay: 0.3,
+              }}
+              className="relative font-serif leading-[1.05]"
             >
-              <span className="block text-4xl md:text-5xl lg:text-6xl font-light text-white">
-                {isAr ? "جمالكِ" : "Your Beauty"}
+              <span className="block text-4xl font-light text-white md:text-5xl lg:text-6xl">
+                {isAr
+                  ? "جمالك"
+                  : "Your Beauty"}
               </span>
-              <span className="block text-4xl md:text-5xl lg:text-6xl font-bold mt-1 bg-gradient-to-r from-[#d4af37] via-[#f4e5c2] to-[#d4af37] bg-[length:200%_auto] bg-clip-text text-transparent animate-[shine_3s_linear_infinite]">
-                {isAr ? "بداية جديدة" : "A New Beginning"}
+
+              <span className="mt-1 block text-4xl font-bold gold-text md:text-5xl lg:text-6xl">
+                {isAr
+                  ? "بداية جديدة"
+                  : "A New Beginning"}
               </span>
-              <span className="block text-3xl md:text-4xl lg:text-5xl font-light italic text-white/80 mt-1">
-                {isAr ? "لثقتكِ" : "For Your Confidence"}
+
+              <span className="mt-2 block text-3xl font-light italic text-white/80 md:text-4xl lg:text-5xl">
+                {isAr
+                  ? "لثقتك"
+                  : "For Your Confidence"}
               </span>
             </motion.h1>
 
-            {/* Subtitle */}
+            {/* Description */}
             <motion.p
-              variants={itemVariants}
-              className="text-sm md:text-base text-white/50 leading-relaxed max-w-md mt-6 mb-8 font-light"
+              initial={{
+                opacity: 0,
+                y: 15,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                duration: 0.7,
+                delay: 0.5,
+              }}
+              className="relative mt-6 mb-8 max-w-md text-sm leading-relaxed text-white/55 md:text-base"
             >
               {isAr
-                ? "نقدم لكِ تجربة فاخرة في عالم التجميل والعناية بالبشرة، حيث يلتقي الإبداع مع الخبرة ليمنحكِ إطلالة تليق بجمالكِ"
-                : "We offer you a luxurious experience in the world of beauty and skincare, where creativity meets expertise"}
+                ? "نقدم تجربة تجمع بين الخبرة الطبية والدقة والاهتمام بالتفاصيل، لتمنحك نتيجة تليق بك."
+                : "A refined experience where medical expertise, precision, and attention to detail come together to help you feel your best."}
             </motion.p>
 
             {/* CTAs */}
-            <motion.div variants={itemVariants} className="flex flex-wrap gap-4">
+            <motion.div
+              initial={{
+                opacity: 0,
+                y: 15,
+              }}
+              animate={{
+                opacity: 1,
+                y: 0,
+              }}
+              transition={{
+                duration: 0.7,
+                delay: 0.65,
+              }}
+              className="relative flex flex-wrap gap-3"
+            >
               <Link
                 to="/contact-us"
-                className="group relative inline-flex items-center gap-3 px-8 py-3.5 rounded-full overflow-hidden transition-all duration-500 hover:-translate-y-0.5"
-                style={{
-                  background:
-                    "linear-gradient(135deg, rgba(212,175,55,0.15), rgba(212,175,55,0.05))",
-                  border: "1px solid rgba(212,175,55,0.4)",
-                }}
+                className="group inline-flex items-center gap-3 rounded-full border border-primary/50 bg-primary/10 px-7 py-3.5 text-sm font-medium text-primary-foreground transition-all duration-300 hover:-translate-y-0.5 hover:border-primary hover:bg-primary/15"
               >
-                <div className="absolute inset-0 bg-gradient-to-r from-[#d4af37]/20 to-[#d4af37]/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <span className="relative z-10 text-sm font-medium tracking-[2px] uppercase text-[#f4e5c2]">
-                  {t.hero.cta}
+                <span>
+                  {t.hero?.cta ||
+                    (isAr
+                      ? "احجز استشارتك"
+                      : "Book a Consultation")}
                 </span>
-                <ArrowIcon className="relative z-10 w-4 h-4 text-[#f4e5c2] transition-transform duration-300 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+
+                <ArrowIcon
+                  className={`h-4 w-4 transition-transform ${
+                    isRTL
+                      ? "group-hover:-translate-x-1"
+                      : "group-hover:translate-x-1"
+                  }`}
+                />
               </Link>
 
               <Link
                 to="/services"
-                className="inline-flex items-center px-8 py-3.5 rounded-full text-sm text-white/60 tracking-[1px] border border-white/10 bg-white/[0.03] backdrop-blur-md hover:border-white/30 hover:bg-white/[0.08] hover:text-white transition-all duration-400"
+                className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.04] px-7 py-3.5 text-sm text-white/70 backdrop-blur-md transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white"
               >
-                {t.hero.ctaSecondary}
+                {t.hero?.ctaSecondary ||
+                  (isAr
+                    ? "اكتشف خدماتنا"
+                    : "Explore Services")}
               </Link>
             </motion.div>
           </div>
         </motion.div>
+      </div>
+
+      {/* ========================================================
+          SECTION INDICATORS
+      ======================================================== */}
+
+      <motion.div
+        initial={{
+          opacity: 0,
+        }}
+        animate={{
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.8,
+          delay: 1.6,
+        }}
+        className="absolute end-8 top-1/2 z-[12] hidden -translate-y-1/2 flex-col gap-5 lg:flex"
+      >
+        {sections.map((section, index) => {
+          const isActive =
+            index === activeSection;
+
+          return (
+            <button
+              key={section}
+              type="button"
+              onClick={() =>
+                handleSectionClick(index)
+              }
+              className="group relative flex items-center justify-end"
+              aria-label={section}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                  isActive
+                    ? "scale-150 bg-primary shadow-[0_0_10px_rgba(212,175,55,0.6)]"
+                    : "bg-white/25 group-hover:bg-white/50"
+                }`}
+              />
+
+              <span
+                className={`absolute end-5 whitespace-nowrap text-[10px] uppercase tracking-[0.15em] text-white/50 transition-all duration-300 ${
+                  isActive
+                    ? "opacity-100 translate-x-0"
+                    : "opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+                }`}
+              >
+                {section}
+              </span>
+            </button>
+          );
+        })}
       </motion.div>
 
-      {/* ===== SECTION INDICATORS (Right Side) ===== */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2.2, duration: 1 }}
-        className="absolute right-8 top-1/2 -translate-y-1/2 z-10 flex flex-col gap-5 hidden lg:flex"
-      >
-        {sections.map((section, i) => (
-          <button
-            key={i}
-            onClick={() => setActiveSection(i)}
-            className="group relative w-1.5 h-1.5 rounded-full transition-all duration-400"
-            style={{
-              background:
-                i === activeSection
-                  ? "#d4af37"
-                  : "rgba(255,255,255,0.2)",
-              boxShadow:
-                i === activeSection
-                  ? "0 0 10px rgba(212,175,55,0.5)"
-                  : "none",
-              transform: i === activeSection ? "scale(1.5)" : "scale(1)",
-            }}
-          >
-            <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[0.65rem] tracking-[2px] uppercase text-white/40 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:right-6">
-              {section}
-            </span>
-          </button>
-        ))}
-      </motion.div>
+      {/* ========================================================
+          SCROLL INDICATOR
+      ======================================================== */}
 
-      {/* ===== SCROLL INDICATOR ===== */}
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 2, duration: 1 }}
-        className="absolute right-8 bottom-12 z-10 flex flex-col items-center gap-3 hidden md:flex"
+        initial={{
+          opacity: 0,
+        }}
+        animate={{
+          opacity: 1,
+        }}
+        transition={{
+          duration: 0.8,
+          delay: 1.8,
+        }}
+        className="absolute end-8 bottom-10 z-[10] hidden flex-col items-center gap-3 md:flex"
       >
-        <span className="text-[0.65rem] tracking-[4px] uppercase text-white/30 [writing-mode:vertical-lr]">
+        <span className="text-[9px] uppercase tracking-[0.35em] text-white/30 [writing-mode:vertical-lr]">
           SCROLL
         </span>
-        <div className="relative w-px h-14 overflow-hidden bg-gradient-to-b from-[#d4af37] to-transparent">
+
+        <div className="relative h-14 w-px overflow-hidden bg-gradient-to-b from-primary/70 to-transparent">
           <motion.div
-            animate={{ top: ["-100%", "100%"] }}
-            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-            className="absolute left-0 w-full h-full bg-gradient-to-b from-transparent via-[#d4af37] to-transparent"
+            animate={{
+              top: ["-100%", "100%"],
+            }}
+            transition={{
+              repeat: Infinity,
+              duration: 2,
+            }}
+            className="absolute start-0 h-full w-full bg-gradient-to-b from-transparent via-primary to-transparent"
           />
         </div>
       </motion.div>
-
-      {/* ===== BOTTOM GRADIENT (for content transition) ===== */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-background to-transparent z-[2] pointer-events-none" />
     </section>
   );
 };

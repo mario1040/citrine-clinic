@@ -1,142 +1,302 @@
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useLanguage } from "@/context/LanguageContext";
-import { Sparkles, ArrowRight, ArrowLeft, Tag } from "lucide-react";
+import {
+  Sparkles,
+  ArrowRight,
+  ArrowLeft,
+  Tag,
+} from "lucide-react";
 
 const OffersSection = () => {
   const { t, language, isRTL } = useLanguage();
+
   const ArrowIcon = isRTL ? ArrowLeft : ArrowRight;
 
   const offers = [
     {
       number: "01",
-      title: language === "en" ? "Summer Glow Package" : "باقة توهج الصيف",
-      description: language === "en" 
-        ? "Complete skin rejuvenation with HydraFacial + LED therapy" 
-        : "تجديد البشرة الكامل مع هيدرا فيشل + العلاج بالضوء",
-      image: "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&h=1000&fit=crop",
-      tag: language === "en" ? "Save 30%" : "خصم ٣٠٪",
+      title:
+        language === "en"
+          ? "Summer Glow Package"
+          : "باقة توهج الصيف",
+      description:
+        language === "en"
+          ? "Complete skin rejuvenation with HydraFacial + LED therapy."
+          : "تجديد البشرة الكامل مع هيدرا فيشل + العلاج بالضوء.",
+      image:
+        "https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=800&h=1000&fit=crop",
+      tag:
+        language === "en"
+          ? "Save 30%"
+          : "خصم ٣٠٪",
     },
     {
       number: "02",
-      title: language === "en" ? "Smile Makeover" : "تجميل الابتسامة",
-      description: language === "en" 
-        ? "Premium veneers with complimentary whitening treatment" 
-        : "قشور الأسنان الفاخرة مع تبييض مجاني",
-      image: "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=800&h=1000&fit=crop",
-      tag: language === "en" ? "Limited Time" : "لفترة محدودة",
+      title:
+        language === "en"
+          ? "Smile Makeover"
+          : "تجميل الابتسامة",
+      description:
+        language === "en"
+          ? "Premium veneers with complimentary whitening treatment."
+          : "قشور الأسنان الفاخرة مع تبييض مجاني.",
+      image:
+        "https://images.unsplash.com/photo-1606811841689-23dfddce3e95?w=800&h=1000&fit=crop",
+      tag:
+        language === "en"
+          ? "Limited Time"
+          : "لفترة محدودة",
     },
   ];
 
   return (
-    <section className="py-32 relative bg-background overflow-hidden">
-      {/* --- إضاءات خلفية فاخرة --- */}
-      <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent pointer-events-none" />
-      <div className="absolute -left-40 top-40 w-96 h-96 bg-primary/10 rounded-full blur-[150px] pointer-events-none" />
+    <section className="relative overflow-hidden bg-background py-24 md:py-32">
+      {/* ======================================================
+          BACKGROUND
+      ======================================================= */}
 
-      <div className="container mx-auto px-4 relative z-10">
-        {/* --- رأس القسم (Section Header) --- */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+      >
+        <div className="absolute top-0 end-0 h-full w-1/2 bg-gradient-to-l from-primary/[0.04] to-transparent" />
+
+        <div className="absolute -start-32 top-40 h-96 w-96 rounded-full bg-primary/[0.06] blur-[130px]" />
+      </div>
+
+      <div className="container relative z-10 mx-auto px-4">
+        {/* ====================================================
+            HEADER
+        ===================================================== */}
+
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="flex flex-col items-center text-center mb-24"
+          initial={{
+            opacity: 0,
+            y: 25,
+          }}
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          viewport={{
+            once: true,
+            margin: "-80px",
+          }}
+          transition={{
+            duration: 0.7,
+          }}
+          className="mx-auto mb-20 max-w-3xl text-center"
         >
-          <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 border border-primary/30 text-primary text-sm font-medium mb-6 backdrop-blur-sm">
-            <Tag className="w-4 h-4" />
-            <span className="tracking-wider uppercase">{language === "en" ? "VIP Offers" : "عروض حصرية"}</span>
-          </div>
-          <h2 className="text-4xl md:text-5xl lg:text-7xl font-serif font-bold mb-6">
-            <span className="text-foreground">{language === "en" ? "Exclusive " : "عروضنا "}</span>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-yellow-400 to-primary">
-              {language === "en" ? "Privileges" : "المميزة"}
+          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-primary">
+            <Tag className="h-3.5 w-3.5" />
+
+            <span className="text-[10px] uppercase tracking-[0.25em]">
+              {language === "en"
+                ? "Exclusive Offers"
+                : "عروض حصرية"}
             </span>
+          </div>
+
+          <h2 className="font-serif text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
+            {language === "en" ? (
+              <>
+                Exclusive{" "}
+                <span className="italic gold-text">
+                  Privileges
+                </span>
+              </>
+            ) : (
+              <>
+                عروضنا{" "}
+                <span className="italic gold-text">
+                  المميزة
+                </span>
+              </>
+            )}
           </h2>
-          <p className="text-foreground/60 max-w-2xl mx-auto text-lg md:text-xl">
-            {t.offers?.subtitle || (language === "en" ? "Elevate your beauty with our carefully curated seasonal packages." : "ارتقِ بجمالك مع باقاتنا الموسمية المصممة بعناية فائقة.")}
+
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            {t.offers?.subtitle ||
+              (language === "en"
+                ? "Elevate your beauty with carefully curated seasonal packages."
+                : "ارتقِ بجمالك مع باقاتنا الموسمية المصممة بعناية فائقة.")}
           </p>
         </motion.div>
 
-        {/* --- شبكة العروض غير التقليدية --- */}
-        <div className="flex flex-col gap-32 lg:gap-40">
+        {/* ====================================================
+            OFFERS
+        ===================================================== */}
+
+        <div className="flex flex-col gap-24 lg:gap-32">
           {offers.map((offer, index) => {
-            // عكس الاتجاه لكل عنصر لكسر الملل البصري
             const isEven = index % 2 === 0;
 
+            /*
+             * The contact page can read these parameters later:
+             * /contact-us?offer=summer-glow-package
+             */
+
+            const offerSlug =
+              offer.title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/(^-|-$)/g, "");
+
+            const contactUrl = `/contact-us?offer=${encodeURIComponent(
+              offerSlug
+            )}`;
+
             return (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, y: 50 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-100px" }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
-                className={`relative flex flex-col ${isEven ? "lg:flex-row" : "lg:flex-row-reverse"} items-center gap-10 lg:gap-0 group`}
+              <motion.article
+                key={offer.number}
+                initial={{
+                  opacity: 0,
+                  y: 40,
+                }}
+                whileInView={{
+                  opacity: 1,
+                  y: 0,
+                }}
+                viewport={{
+                  once: true,
+                  margin: "-100px",
+                }}
+                transition={{
+                  duration: 0.7,
+                }}
+                className={`relative flex flex-col items-center gap-8 lg:flex-row lg:gap-0 ${
+                  isEven
+                    ? ""
+                    : "lg:flex-row-reverse"
+                }`}
               >
-                
-                {/* 1. الأرقام الشبحية العملاقة في الخلفية */}
-                <div 
-                  className={`absolute top-[-10%] ${isEven ? "right-[10%]" : "left-[10%]"} text-[15rem] md:text-[20rem] font-serif font-bold leading-none pointer-events-none z-0 transition-transform duration-1000 group-hover:scale-110 group-hover:-translate-y-5`}
-                  style={{
-                    WebkitTextStroke: "2px rgba(212, 175, 55, 0.15)", // لون ذهبي مفرغ
-                    color: "transparent",
-                  }}
+                {/* ==================================================
+                    LARGE NUMBER
+                =================================================== */}
+
+                <div
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute top-[-5rem] font-serif text-[12rem] font-bold leading-none text-primary/[0.055] md:text-[18rem] ${
+                    isEven
+                      ? "end-[5%]"
+                      : "start-[5%]"
+                  }`}
                 >
                   {offer.number}
                 </div>
 
-                {/* 2. الصورة بالشكل المعماري (Arch Shape) */}
-                <div className={`relative w-full lg:w-1/2 z-10 flex ${isEven ? "justify-start" : "justify-end"} px-4 lg:px-12`}>
-                  <div className="relative w-full max-w-md aspect-[3/4] rounded-[100px] rounded-b-[40px] overflow-hidden shadow-2xl border-2 border-primary/20 group-hover:border-primary/50 transition-colors duration-700">
-                    <img
-                      src={offer.image}
-                      alt={offer.title}
-                      className="w-full h-full object-cover transition-transform duration-[1.5s] ease-out group-hover:scale-110"
-                    />
-                    {/* طبقة تظليل ناعمة */}
-                    <div className="absolute inset-0 bg-navy-900/20 group-hover:bg-transparent transition-colors duration-700" />
-                  </div>
-                  
-                  {/* شارة الخصم العائمة */}
-                  <div className={`absolute top-12 ${isEven ? "-right-4 lg:right-4" : "-left-4 lg:left-4"} bg-primary text-white text-sm font-bold px-6 py-3 rounded-full shadow-[0_0_20px_rgba(212,175,55,0.4)] transform rotate-12 group-hover:rotate-0 transition-all duration-500 z-20`}>
-                    {offer.tag}
+                {/* ==================================================
+                    IMAGE
+                =================================================== */}
+
+                <div
+                  className={`relative z-10 w-full px-4 lg:w-1/2 lg:px-10 ${
+                    isEven
+                      ? "lg:flex lg:justify-start"
+                      : "lg:flex lg:justify-end"
+                  }`}
+                >
+                  <div className="group relative w-full max-w-md">
+                    {/* Outer frame */}
+                    <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[4rem] border border-primary/10 bg-primary/[0.03] transition-transform duration-700 group-hover:translate-x-5 group-hover:translate-y-5" />
+
+                    <div className="relative aspect-[3/4] overflow-hidden rounded-[4rem] rounded-b-[2rem] border border-primary/15 bg-card shadow-xl transition-all duration-700 group-hover:border-primary/35">
+                      <img
+                        src={offer.image}
+                        alt={offer.title}
+                        className="h-full w-full object-cover transition-transform duration-[1.2s] group-hover:scale-110"
+                      />
+
+                      <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
+
+                      {/* image shine */}
+                      <div className="absolute top-[-20%] -start-[70%] h-[150%] w-[45%] rotate-[18deg] bg-gradient-to-r from-transparent via-white/15 to-transparent transition-all duration-1000 group-hover:start-[130%]" />
+                    </div>
+
+                    {/* Offer badge */}
+                    <div
+                      className={`absolute top-10 z-20 ${
+                        isEven
+                          ? "end-0"
+                          : "start-0"
+                      }`}
+                    >
+                      <div className="rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-lg transition-transform duration-500 group-hover:rotate-0 rotate-[3deg]">
+                        {offer.tag}
+                      </div>
+                    </div>
                   </div>
                 </div>
 
-                {/* 3. صندوق المحتوى الزجاجي (Floating Glassmorphism Box) */}
-                <div className={`relative w-full lg:w-[55%] z-20 ${isEven ? "lg:-ml-24" : "lg:-mr-24"} mt-[-50px] lg:mt-0 px-4`}>
-                  <div className="bg-navy-900/70 backdrop-blur-xl border border-white/10 p-8 md:p-12 rounded-3xl shadow-2xl transform transition-all duration-700 group-hover:-translate-y-4 group-hover:shadow-primary/10 group-hover:border-primary/30">
-                    
-                    <div className="flex items-center gap-4 mb-6">
-                      <Sparkles className="w-6 h-6 text-primary" />
-                      <span className="text-primary tracking-widest font-medium text-sm uppercase">
-                        Offer {offer.number}
-                      </span>
+                {/* ==================================================
+                    CONTENT
+                =================================================== */}
+
+                <div
+                  className={`relative z-20 w-full px-4 lg:w-[58%] ${
+                    isEven
+                      ? "lg:-ms-20"
+                      : "lg:-me-20"
+                  }`}
+                >
+                  <div className="rounded-3xl border border-border bg-card/80 p-7 shadow-xl backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-primary/25 hover:shadow-2xl md:p-10">
+                    {/* offer label */}
+                    <div className="mb-5 flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                        <Sparkles className="h-4 w-4" />
+                      </div>
+
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.22em] text-primary">
+                          {language === "en"
+                            ? `Offer ${offer.number}`
+                            : `العرض ${offer.number}`}
+                        </p>
+
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {offer.tag}
+                        </p>
+                      </div>
                     </div>
 
-                    <h3 className="text-3xl md:text-4xl font-serif font-bold text-white mb-6 leading-tight">
+                    {/* Title */}
+                    <h3 className="font-serif text-3xl font-bold leading-tight md:text-4xl">
                       {offer.title}
                     </h3>
-                    
-                    <p className="text-white/70 text-lg md:text-xl leading-relaxed mb-10">
+
+                    {/* Description */}
+                    <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
                       {offer.description}
                     </p>
 
-                    {/* زر الحجز التفاعلي */}
-                    <button className="group/btn relative inline-flex items-center gap-4 px-8 py-4 bg-transparent overflow-hidden rounded-full">
-                      <div className="absolute inset-0 bg-primary/20 transition-transform duration-500 ease-out translate-y-full group-hover/btn:translate-y-0" />
-                      <div className="absolute inset-0 border border-primary/50 rounded-full" />
-                      <span className="relative text-white font-semibold tracking-wide uppercase text-sm">
-                        {language === "en" ? "Claim Offer" : "احصل على العرض"}
+                    {/* Divider */}
+                    <div className="my-7 h-px bg-border" />
+
+                    {/* CTA */}
+                    <Link
+                      to={contactUrl}
+                      className="group inline-flex items-center gap-4 rounded-full border border-primary/40 bg-primary/[0.03] px-5 py-2.5 text-sm font-medium text-foreground transition-all duration-300 hover:border-primary hover:bg-primary/5"
+                    >
+                      <span>
+                        {language === "en"
+                          ? "Claim This Offer"
+                          : "احصل على العرض"}
                       </span>
-                      <div className="relative w-10 h-10 rounded-full bg-primary flex items-center justify-center transform transition-transform duration-500 group-hover/btn:rotate-45 group-hover/btn:scale-110">
-                        <ArrowIcon className="w-5 h-5 text-white" />
-                      </div>
-                    </button>
-                    
+
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground transition-transform duration-300 group-hover:rotate-45">
+                        <ArrowIcon className="h-4 w-4" />
+                      </span>
+                    </Link>
+
+                    <p className="mt-4 text-[11px] text-muted-foreground">
+                      {language === "en"
+                        ? "A member of our team will contact you to arrange your consultation."
+                        : "سيتواصل معك أحد أفراد فريقنا لتنسيق موعد الاستشارة."}
+                    </p>
                   </div>
                 </div>
-
-              </motion.div>
+              </motion.article>
             );
           })}
         </div>

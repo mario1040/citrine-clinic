@@ -12,13 +12,15 @@ const ServicesSection = () => {
       title: t.services.plasticSurgery.title,
       description: t.services.plasticSurgery.description,
       href: "/services/plastic-surgery",
-      image: "/public/images/imageb1.png",
+      // تم تغيير المسار ليعمل في الإنتاج أو استخدام رابط خارجي
+      image: "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=800&q=80",
     },
     {
       title: t.services.dermatology.title,
       description: t.services.dermatology.description,
       href: "/services/dermatology",
-      image: "/public/images/imageb2.png",
+      // تم تغيير المسار ليعمل في الإنتاج أو استخدام رابط خارجي
+      image: "https://images.unsplash.com/photo-1619451334792-150fd785ee74?auto=format&fit=crop&w=800&q=80",
     },
     {
       title: t.services.dental.title,

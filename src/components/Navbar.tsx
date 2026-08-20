@@ -5,8 +5,6 @@ import {
   Menu,
   X,
   Globe,
-  Sparkles,
-  ChevronDown,
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
@@ -163,35 +161,13 @@ const Navbar = () => {
           ===================================================== */}
           <Link
             to="/"
-            className="flex items-center gap-2.5 group shrink-0"
+            className="flex items-center gap-3 group shrink-0 transition-opacity hover:opacity-90"
           >
-            <div
-              className={cn(
-                "relative w-10 h-10 rounded-xl",
-                "bg-primary/10 border border-primary/25",
-                "flex items-center justify-center",
-                "transition-all duration-300",
-                "group-hover:bg-primary/15",
-                "group-hover:border-primary/40",
-                "group-hover:rotate-3"
-              )}
-            >
-              <Sparkles className="w-4 h-4 text-primary" />
-
-              <span className="absolute inset-0 rounded-xl border border-primary/0 group-hover:border-primary/20 transition-colors" />
-            </div>
-
-            <div className="hidden sm:flex flex-col leading-none">
-              <span className="text-xl font-serif font-bold tracking-tight">
-                Citrine<span className="text-primary">.</span>
-              </span>
-
-              <span className="text-[8px] uppercase tracking-[0.28em] text-muted-foreground mt-1">
-                {language === "en"
-                  ? "Aesthetic & Care"
-                  : "الجمال والعناية"}
-              </span>
-            </div>
+            <img
+              src="/images/logo.png"
+              alt="Citrine Logo"
+              className="h-9 sm:h-11 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+            />
           </Link>
 
           {/* ====================================================
@@ -395,13 +371,11 @@ const Navbar = () => {
                   onClick={closeMobileMenu}
                   className="flex items-center gap-2"
                 >
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4 text-primary" />
-                  </div>
-
-                  <span className="text-2xl font-serif font-bold">
-                    Citrine<span className="text-primary">.</span>
-                  </span>
+                  <img
+                    src="/images/logo.png"
+                    alt="Citrine Logo"
+                    className="h-10 w-auto object-contain"
+                  />
                 </Link>
 
                 <button

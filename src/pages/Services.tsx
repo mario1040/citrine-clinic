@@ -214,7 +214,7 @@ const Services = () => {
             >
               <div className="relative aspect-[4/5] rounded-[2rem] overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1638202993928-7d113b8e6f0f?auto=format&fit=crop&w=1400&q=90"
+                  src="https://images.unsplash.com/photo-1629909615184-74f495363b67?auto=format&fit=crop&w=1400&q=90"
                   alt={
                     language === "en"
                       ? "Premium medical care"
@@ -364,8 +364,8 @@ const Services = () => {
                           : ""
                       }`}
                     >
-                      {/* Image */}
-                      <div className="relative overflow-hidden">
+                      {/* Image - Fixed container dimensions */}
+                      <div className="relative overflow-hidden min-h-[300px] lg:min-h-full aspect-[4/3] lg:aspect-auto">
                         <img
                           src={service.image}
                           alt={service.title}
@@ -481,7 +481,7 @@ const Services = () => {
             >
               <div className="relative rounded-[2rem] overflow-hidden">
                 <img
-                  src="https://images.unsplash.com/photo-1638202993928-7d113b8e6f0f?auto=format&fit=crop&w=1400&q=90"
+                  src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1400&q=90"
                   alt={
                     language === "en"
                       ? "Citrine patient experience"
@@ -585,7 +585,7 @@ const Services = () => {
             className="relative overflow-hidden rounded-[2rem] min-h-[500px] flex items-center justify-center"
           >
             <img
-              src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1800&q=90"
+              src="https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1800&q=90"
               alt=""
               className="absolute inset-0 w-full h-full object-cover"
             />

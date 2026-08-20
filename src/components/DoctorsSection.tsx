@@ -10,21 +10,24 @@ const DoctorsSection = () => {
       name: language === "en" ? "Dr. Sarah Al-Rashid" : "د. سارة الراشد",
       specialty: language === "en" ? "Plastic Surgery" : "الجراحة التجميلية",
       credentials: language === "en" ? "MD, FACS" : "دكتوراه في الطب، زمالة كلية الجراحين",
-      image: "/public/images/doctor1.png",
+      // تم تغيير المسار ليعمل في الإنتاج (يمكنك تغييره إلى "/images/doctor1.png" لصورك المحلية)
+      image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80",
       number: "01",
     },
     {
       name: language === "en" ? "Dr. Ahmed Hassan" : "د. أحمد حسن",
       specialty: language === "en" ? "Dermatology" : "طب الجلدية",
       credentials: language === "en" ? "MD, PhD" : "دكتوراه في الطب والأمراض الجلدية",
-      image: "/public/images/doctor2.png",
+      // تم تغيير المسار ليعمل في الإنتاج
+      image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80",
       number: "02",
     },
     {
       name: language === "en" ? "Dr. Layla Mahmoud" : "د. ليلى محمود",
       specialty: language === "en" ? "Dental Excellence" : "طب وتجميل الأسنان",
       credentials: language === "en" ? "DDS, MSc" : "ماجستير طب أسنان",
-      image: "/public/images/doctor3.png",
+      // تم تغيير المسار ليعمل في الإنتاج
+      image: "https://images.unsplash.com/photo-1594824436998-ef4ee8c4c3e8?auto=format&fit=crop&w=800&q=80",
       number: "03",
     },
   ];

@@ -7,19 +7,19 @@ const DoctorsSection = () => {
 
   const doctors = [
     {
-      name: language === "en" ? "Dr. Sarah Al-Rashid" : "د. سارة الراشد",
+      name: language === "en" ?  "Dr. Sarah Abdullah" :  "د. سارة عبدالله",
       specialty: language === "en" ? "Plastic Surgery" : "الجراحة التجميلية",
       credentials: language === "en" ? "MD, FACS" : "دكتوراه في الطب، زمالة كلية الجراحين",
       // تم تغيير المسار ليعمل في الإنتاج (يمكنك تغييره إلى "/images/doctor1.png" لصورك المحلية)
-      image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=800&q=80",
+      image: "images/doctor5.png",
       number: "01",
     },
     {
-      name: language === "en" ? "Dr. Ahmed Hassan" : "د. أحمد حسن",
+      name: language === "en" ? "Dr. Ibrahim Abdullah" : "د. إبراهيم عبدالله",
       specialty: language === "en" ? "Dermatology" : "طب الجلدية",
       credentials: language === "en" ? "MD, PhD" : "دكتوراه في الطب والأمراض الجلدية",
       // تم تغيير المسار ليعمل في الإنتاج
-      image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=800&q=80",
+      image: "images/doctor7.png",
       number: "02",
     },
     {

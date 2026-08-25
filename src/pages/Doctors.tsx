@@ -51,7 +51,7 @@ const Doctors = () => {
         ? "متخصصة في العلاجات غير الجراحية وصحة البشرة."
         : "Specializing in non-invasive treatments and advanced skin care.",
       image:
-        "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=900&h=1200&fit=crop",
+        "images/doctor2.png",
     },
     {
       id: 3,
@@ -66,7 +66,7 @@ const Doctors = () => {
         ? "تصمم ابتسامات متوازنة باستخدام أحدث تقنيات الأسنان."
         : "Creating balanced smile transformations with modern dental technology.",
       image:
-        "https://images.unsplash.com/photo-1594824476967-48c8b964273f?w=900&h=1200&fit=crop",
+        "images/doctor4.png",
     },
     {
       id: 4,
@@ -81,7 +81,7 @@ const Doctors = () => {
         ? "متخصصة في تجميل الأنف وجراحات الثدي."
         : "Specializing in rhinoplasty and breast surgery.",
       image:
-        "https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=900&h=1200&fit=crop",
+        "images/doctor1.png",
     },
     {
       id: 5,
@@ -94,12 +94,12 @@ const Doctors = () => {
         ? "خبيرة في تقنيات الليزر والعلاجات المتقدمة."
         : "An expert in laser technologies and advanced treatments.",
       image:
-        "https://images.unsplash.com/photo-1651008376811-b90baee60c1f?w=900&h=1200&fit=crop",
+        "images/doctor5.png",
     },
     {
       id: 6,
-      name: isAr ? "د. إبراهيم عبدالله" : "Dr. Ibrahim Abdullah",
-      specialty: isAr
+     
+      spe name: isAr ? "د. إبراهيم عبدالله" : "Dr. Ibrahim Abdullah",cialty: isAr
         ? "تقويم وزراعة الأسنان"
         : "Orthodontics & Implants",
       credentials: isAr
@@ -109,7 +109,7 @@ const Doctors = () => {
         ? "يجمع بين الدقة والتخطيط لصناعة ابتسامات صحية ومتوازنة."
         : "Combining precision and planning to create healthy, balanced smiles.",
       image:
-        "https://images.unsplash.com/photo-1537368910025-700350fe46c7?w=900&h=1200&fit=crop",
+        "images/doctor7.png",
     },
   ];
 
